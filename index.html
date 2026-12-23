@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RMFS 動態補貨全流程、公式與實證視覺化總覽（獨立分享版）</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --secondary: #e6f4f1;
+      --secondary-foreground: #115e59;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #0f766e;
+      --chart-2: #2563eb;
+      --chart-3: #7c3aed;
+      --chart-4: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --card-border: #273449;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #14b8a6;
+      --primary-foreground: #042f2e;
+      --secondary: #134e4a;
+      --secondary-foreground: #99f6e4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --chart-1: #2dd4bf;
+      --chart-2: #60a5fa;
+      --chart-3: #a78bfa;
+      --chart-4: #f87171;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .subcard {
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+    }
+    h1 { margin: 8px 0 6px; font-size: 20px; line-height: 1.3; font-weight: 800; }
+    h2 { margin: 0 0 4px; font-size: 16px; line-height: 1.35; font-weight: 800; }
+    h3 { margin: 0; font-size: 14px; font-weight: 700; }
+    .muted { color: var(--muted-foreground); font-size: 12.5px; margin: 0; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(105px, 1fr));
+      gap: 8px;
+    }
+    .kpi-item {
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .kpi-lbl { font-size: 12px; color: var(--muted-foreground); }
+    .kpi-val { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+      flex-wrap: wrap;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+    .tab-btn, .theme-btn, .seg-btn {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      transition: all 0.15s ease;
+    }
+    .tab-btn[aria-selected="true"], .seg-btn.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .seg-group {
+      display: inline-flex;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .seg-group .seg-btn { border: none; border-radius: 0; }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .scroll-x { width: 100%; overflow-x: auto; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: center; }
+    .col-5 { grid-column: span 5 / span 5; }
+    .col-7 { grid-column: span 7 / span 7; }
+    .math-box {
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      font-size: 13.5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      overflow-x: auto;
+      white-space: nowrap;
+      margin: 8px 0;
+    }
+    .playground {
+      border: 1.5px solid var(--chart-1);
+      background: var(--content);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .slider-row { margin-bottom: 10px; font-size: 12.5px; }
+    .slider-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .mini-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+    .step-node { cursor: pointer; transition: opacity 0.15s ease; }
+    .step-node:hover { opacity: 0.9; }
+    .detail-box {
+      margin-top: 12px;
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--chart-1);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--card-border); }
+    th { text-align: left; color: var(--muted-foreground); border-bottom: 1.5px solid var(--border); font-weight: 700; }
+    .tr-r { text-align: right; }
+    .tr-hl { background: var(--content); }
+    .tr-card { background: var(--card); }
+    .c-success { color: var(--success); }
+    .c-primary { color: var(--chart-1); }
+    .c-blue { color: var(--chart-2); }
+    .c-purple { color: var(--chart-3); }
+    .c-warn { color: var(--warning); }
+    .c-err { color: var(--error); }
+    .fw-b { font-weight: 700; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: var(--content);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .ablation-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      margin-bottom: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+    svg text { user-select: none; }
+    @media (max-width: 860px) {
+      .grid-2, .grid-4, .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-12 { grid-template-columns: 1fr; }
+      .col-5, .col-7 { grid-column: auto; }
+    }
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="card">
+      <div class="header-top">
+        <div style="flex:1; min-width:260px;">
+          <span class="pill">KAIROS Large Design 3 · 75 車 / 1,176 架 (400 kg) / 12 揀 6 補</span>
+          <h1>RMFS 動態補貨全流程、核心公式與實證結果視覺化總覽</h1>
+          <p class="muted">
+            本頁為零外部依賴單一檔案（可離線直接開啟互動）。所有數據皆來自已獨立對帳的原始模擬輸出（Design 3 SKU 混合度 8 場＋Home-Pod 1B2A 核心 37 場＋貝氏負二項延伸 3 場＋ALP 歷史 864 窗實測）。
+          </p>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-item">
+            <div class="kpi-lbl">核心節能</div>
+            <div class="kpi-val c-success">-15%~-19%</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-lbl">補貨趟數</div>
+            <div class="kpi-val c-primary">-70%~-88%</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-lbl">單趟合批</div>
+            <div class="kpi-val">1.65→4.75箱</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-lbl">ALP 過離散</div>
+            <div class="kpi-val c-warn">74.2% SKU</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <nav aria-label="章節切換" class="tabs">
+          <button type="button" class="tab-btn" data-tab="all" aria-selected="true">全部總覽</button>
+          <button type="button" class="tab-btn" data-tab="flow" aria-selected="false">1. 補貨流程圖</button>
+          <button type="button" class="tab-btn" data-tab="formula" aria-selected="false">2. 公式與互動門檻</button>
+          <button type="button" class="tab-btn" data-tab="alp" aria-selected="false">3. ALP 需求分布</button>
+          <button type="button" class="tab-btn" data-tab="podsku" aria-selected="false">4. Pod 放多少 SKU</button>
+          <button type="button" class="tab-btn" data-tab="results" aria-selected="false">5. 動態門檻實證</button>
+          <button type="button" class="tab-btn" data-tab="ratio" aria-selected="false">6. 揀／補用車比例</button>
+        </nav>
+        <button type="button" id="theme-toggle" class="theme-btn">切換深色模式</button>
+      </div>
+    </header>
+
+    <!-- SECTION 1: FLOWCHART -->
+    <section data-section="flow" class="card">
+      <div class="sec-head">
+        <div>
+          <h2>1. RMFS 兩階段動態補貨完整流程圖（點擊任一節點查看細節）</h2>
+          <p class="muted">
+            核心邏輯：固定 ROP 負責「單一 SKU 進待補池（Can-Order）」；動態門檻負責「整座 Pod 待補批中<b>至少有一支 SKU 達風險</b>即整批放行（Must-Order）」，派車拉去<b>補貨站（InputStation）</b>一次上架。
+          </p>
+        </div>
+        <span class="pill">點擊節點可互動檢視</span>
+      </div>
+
+      <div class="scroll-x">
+        <svg viewBox="0 0 980 315" style="width:100%; min-width:760px; height:auto; display:block;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrowMain" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-1)" />
+            </marker>
+            <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+            </marker>
+            <marker id="arrowSuccess" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)" />
+            </marker>
+            <marker id="arrowWarn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)" />
+            </marker>
+          </defs>
+
+          <rect x="10" y="10" width="372" height="196" rx="12" fill="var(--content)" stroke="var(--border)" stroke-width="1.2" stroke-dasharray="4,4" />
+          <text x="24" y="30" font-size="12" font-weight="700" fill="var(--muted-foreground)">階段一：SKU 層級備貨進池（Can-Order 線）</text>
+
+          <rect x="398" y="10" width="368" height="196" rx="12" fill="var(--content)" stroke="var(--chart-1)" stroke-width="1.5" />
+          <text x="412" y="30" font-size="12" font-weight="700" fill="var(--chart-1)">階段二：Pod 貨架層級風險閘門（論文核心）</text>
+
+          <rect x="782" y="10" width="188" height="196" rx="12" fill="var(--content)" stroke="var(--success)" stroke-width="1.3" />
+          <text x="796" y="30" font-size="12" font-weight="700" fill="var(--success)">階段三：實體搬運上架</text>
+
+          <g class="step-node" data-step="1">
+            <rect id="node-rect-1" x="24" y="48" width="156" height="138" rx="10" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2.5" />
+            <text x="102" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">① 固定 ROP 觸發</text>
+            <text x="102" y="94" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">新訂單扣減庫存水位</text>
+            <text x="102" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-2)">invPos ≤ 0.75×init</text>
+            <text x="102" y="136" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">入口生對應 SKU 補箱</text>
+            <text x="102" y="156" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">含在途去重防重複叫</text>
+            <text x="102" y="176" text-anchor="middle" font-size="12" font-weight="600" fill="var(--chart-2)">[單一 SKU]</text>
+          </g>
+
+          <line x1="180" y1="117" x2="206" y2="117" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#arrowMain)" />
+
+          <g class="step-node" data-step="2">
+            <rect id="node-rect-2" x="210" y="48" width="158" height="138" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.8" />
+            <text x="289" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">② Home-Pod 待補池</text>
+            <text x="289" y="94" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">依原架位歸組至 Pod</text>
+            <text x="289" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-1)">狀態：PENDING 排隊</text>
+            <text x="289" y="136" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">不立刻派車、先集貨</text>
+            <text x="289" y="156" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">讓同架他品搭便車</text>
+            <text x="289" y="176" text-anchor="middle" font-size="12" font-weight="600" fill="var(--success)">4.48~5.71 箱/趟</text>
+          </g>
+
+          <line x1="368" y1="117" x2="408" y2="117" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#arrowMain)" />
+
+          <g class="step-node" data-step="3">
+            <rect id="node-rect-3" x="412" y="48" width="166" height="138" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.8" />
+            <text x="495" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">③ 聯合缺貨風險評估</text>
+            <text x="495" y="94" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">每 15 秒刷新全倉存量</text>
+            <text x="495" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-3)">P(批次任一 SKU 缺貨)</text>
+            <text x="495" y="136" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">OR 聯集（非全部達標）</text>
+            <text x="495" y="156" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">經驗情境 / 貝氏負二項</text>
+            <text x="495" y="176" text-anchor="middle" font-size="12" font-weight="600" fill="var(--chart-3)">產出風險值 R(p, t)</text>
+          </g>
+
+          <line x1="578" y1="117" x2="598" y2="117" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#arrowMain)" />
+
+          <g class="step-node" data-step="4">
+            <rect id="node-rect-4" x="602" y="48" width="150" height="138" rx="10" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2.2" />
+            <text x="677" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="var(--chart-1)">④ 動態門檻閘門</text>
+            <text x="677" y="94" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">算替代架稀缺度 A</text>
+            <text x="677" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">τ(A) = clip(τ₀−w·A)</text>
+            <text x="677" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-1)">判斷 R(p,t) ≥ τ(A) ?</text>
+            <text x="677" y="156" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">獨苗架(A=1)→門檻低</text>
+            <text x="677" y="176" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">多備援(A小)→門檻高</text>
+          </g>
+
+          <line x1="752" y1="117" x2="792" y2="117" stroke="var(--success)" stroke-width="2.2" marker-end="url(#arrowSuccess)" />
+          <text x="771" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">是</text>
+
+          <g class="step-node" data-step="5">
+            <rect id="node-rect-5" x="796" y="48" width="160" height="138" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="2" />
+            <text x="876" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="var(--success)">⑤ 整批放行上架</text>
+            <text x="876" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">狀態：RELEASED</text>
+            <text x="876" y="114" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">補貨車選架 (主線二 RL)</text>
+            <text x="876" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">拉去補貨站 InputStation</text>
+            <text x="876" y="156" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">同架待補箱一次上架</text>
+            <text x="876" y="176" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">回儲位→供揀貨站取貨</text>
+          </g>
+
+          <path d="M 677 186 L 677 254 L 289 254 L 289 192" fill="none" stroke="var(--warning)" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowWarn)" />
+          <rect x="372" y="236" width="248" height="34" rx="8" fill="var(--card)" stroke="var(--warning)" stroke-width="1.3" />
+          <text x="496" y="257" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warning)">否（R &lt; τ(A)）：留待補池繼續等＋湊批</text>
+
+          <path d="M 876 186 L 876 294 L 495 294 L 495 192" fill="none" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="3,4" marker-end="url(#arrowMuted)" />
+          <rect x="572" y="278" width="272" height="28" rx="6" fill="var(--card)" stroke="var(--border)" stroke-width="1" />
+          <text x="708" y="296" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">貝氏延伸回授：實測補貨前置時間 P90 → 更新保護窗</text>
+        </svg>
+      </div>
+
+      <div class="detail-box">
+        <div class="fw-b" id="step-title" style="margin-bottom:4px;">① 固定 ROP 觸發（SKU 層級備貨線 · Can-Order）</div>
+        <p class="muted" id="step-desc" style="font-size:13px;">
+          每當訂單到達扣減全倉淨庫存水位（可用存量 ＋ 在途補貨 − 未分配開放需求）且跌破 0.75 × 期初庫存時，系統只在入口建立該對應 SKU 的標準補貨箱，並記錄在途數量避免重複觸發。此步驟不立刻派車，只決定「哪些箱子有資格進待補池」。
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 2: FORMULAS & INTERACTIVE CALCULATOR -->
+    <section data-section="formula" class="card">
+      <div class="sec-head">
+        <div>
+          <h2>2. 核心數學公式、用途解析與動態門檻互動模擬器</h2>
+          <p class="muted">每條公式都直接對應引擎實作，並說明「這個公式在解決什麼問題」。</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="fw-b c-blue" style="font-size:12.5px;">公式 A · 反應式 ROP 觸發線（Can-Order）</span>
+            <span class="pill">SKU 層級</span>
+          </div>
+          <div class="math-box">
+            invPos<sub>i</sub>(t) = I<sub>i</sub><sup>avail</sup>(t) + P<sub>i</sub><sup>pipe</sup>(t) &minus; U<sub>i</sub><sup>open</sup>(t) &le; ROP<sub>i</sub><br/>
+            ROP<sub>i</sub> = min(init<sub>i</sub> &minus; 1, max(1, &lceil;0.75 &middot; init<sub>i</sub>&rceil;))
+          </div>
+          <p class="muted">
+            <b style="color:var(--foreground);">這個公式有什麼用？</b>確保缺什麼 SKU 就精準叫什麼 SKU 的箱（不隨機亂補），並扣掉在途量 <i>P<sub>i</sub><sup>pipe</sup></i> 防止重複叫貨；設在 0.75 讓同架其他低水位商品提早掛號進待補池搭便車。
+          </p>
+        </div>
+
+        <div class="subcard">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="fw-b c-purple" style="font-size:12.5px;">公式 B · 貨架聯合缺貨風險（OR 聯集）</span>
+            <span class="pill">Pod 層級</span>
+          </div>
+          <div class="math-box">
+            經驗情境：R<sub>emp</sub>(p,t) = (1/S) &sum;<sub>s=1..S</sub> <b>1</b>(&exist; i&isin;B<sub>p</sub>: D<sub>i,s</sub> + U<sub>i</sub> &gt; I<sub>i</sub><sup>wh</sup>)<br/>
+            貝氏負二項：R<sub>Bayes</sub>(p,t) = 1 &minus; &prod;<sub>i&isin;B<sub>p</sub></sub> (1 &minus; P(D<sub>i</sub>(H<sub>eff</sub>) &gt; I<sub>i</sub><sup>net</sup>))
+          </div>
+          <p class="muted">
+            <b style="color:var(--foreground);">這個公式有什麼用？</b>把剩餘件數換算成「保護窗內至少有一支待補 SKU 缺貨的機率」。採 <b>OR（任一缺貨）</b> 而非全部達標，只要同架有 1 支急品快斷貨就立刻救火，同時讓同架他品搭便車一起上架。
+          </p>
+        </div>
+
+        <div class="subcard">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="fw-b c-primary" style="font-size:12.5px;">公式 C · 替代貨架稀缺度 A 與動態門檻 &tau;(A)</span>
+            <span class="pill">論文核心</span>
+          </div>
+          <div class="math-box">
+            A(p,t) = [ &sum;<sub>i&isin;B<sub>p</sub></sub> &omega;<sub>i</sub> &middot; 1/(1 + n<sub>i</sub>) ] / &sum;<sub>i&isin;B<sub>p</sub></sub> &omega;<sub>i</sub> &isin; [0, 1]<br/>
+            &tau;(A) = clip(&tau;<sub>0</sub> &minus; w &middot; A, &tau;<sub>min</sub>, &tau;<sub>max</sub>) ,&nbsp;&nbsp; 放行條件：R(p,t) &ge; &tau;(A)
+          </div>
+          <p class="muted">
+            <b style="color:var(--foreground);">這個公式有什麼用？</b><i>n<sub>i</sub></i> 是全倉替代貨架數。獨苗架（<i>n<sub>i</sub></i>=0 &rArr; <i>A</i>=1）門檻壓低至 &tau;<sub>0</sub>&minus;<i>w</i> 提早放行防斷貨；有多架備援（<i>n<sub>i</sub></i>&ge;2）則門檻高、多等一下湊更滿。1B 機制會在無開放訂單時改用未來缺貨情境數當權重提前預警。
+          </p>
+        </div>
+
+        <div class="subcard">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="fw-b c-err" style="font-size:12.5px;">公式 D · 階層貝氏負二項＋內生前置時間（延伸）</span>
+            <span class="pill">答覆學姊延伸</span>
+          </div>
+          <div class="math-box">
+            &alpha;<sub>post</sub> = &alpha;<sub>0</sub> + Y<sub>i</sub>(t) ,&nbsp;&nbsp; &beta;<sub>post</sub> = &beta;<sub>0</sub> + g(t)&middot;(t/H<sub>0</sub>)<br/>
+            D<sub>i</sub> | Y<sub>i</sub> ~ NegBin(&alpha;<sub>post</sub>, &beta;<sub>post</sub>/(&beta;<sub>post</sub> + h<sub>eff</sub>)) ,&nbsp;&nbsp; H<sub>eff</sub> = clip(2&middot;P90<sub>LT</sub>, 900, 2700s)
+          </div>
+          <p class="muted">
+            <b style="color:var(--foreground);">這個公式有什麼用？</b>解決靜態歷史分布看不到「今天正在大爆單」與「站台變塞、補貨變慢」的盲點：Gamma–Poisson 共軛更新精確匹配負二項厚尾，同時依全倉爆單倍率 <i>g(t)</i> 與實測 P90 前置時間自動加長保護窗，在未見保留日將缺貨大降 <b>42.2%</b>。
+          </p>
+        </div>
+      </div>
+
+      <div class="playground">
+        <div class="sec-head" style="margin-bottom:12px;">
+          <h3>動態門檻即時互動模擬器（拖曳滑桿感受 &tau;(A) 如何決定放行）</h3>
+          <span id="gate-badge" class="badge" style="background:var(--success);">放行 RELEASED（整批拉去補貨站）</span>
+        </div>
+        <div class="grid-12">
+          <div class="col-5">
+            <div class="slider-row">
+              <div class="slider-head">
+                <label for="sl-n" class="muted">替代貨架數 n（全倉其他有貨架數）</label>
+                <span id="val-n" class="mono fw-b">0 架（全倉獨苗）</span>
+              </div>
+              <input id="sl-n" type="range" min="0" max="5" step="1" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <label for="sl-tau0" class="muted">基準門檻 &tau;<sub>0</sub>（D* 預設 0.060）</label>
+                <span id="val-tau0" class="mono fw-b">0.060</span>
+              </div>
+              <input id="sl-tau0" type="range" min="0.02" max="0.14" step="0.005" value="0.06" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <label for="sl-w" class="muted">稀缺加權斜率 w（D* 預設 0.015）</label>
+                <span id="val-w" class="mono fw-b">0.015</span>
+              </div>
+              <input id="sl-w" type="range" min="0.00" max="0.05" step="0.005" value="0.015" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <label for="sl-risk" class="muted">此 Pod 待補批聯合缺貨風險 R(p, t)</label>
+                <span id="val-risk" class="mono fw-b">5.2% (0.052)</span>
+              </div>
+              <input id="sl-risk" type="range" min="0.00" max="0.15" step="0.002" value="0.052" />
+            </div>
+            <div class="mini-stats">
+              <div class="mini-stat">
+                <div class="kpi-lbl">稀缺度 A</div>
+                <div id="out-A" class="mono fw-b c-blue" style="font-size:15px;">1.000</div>
+              </div>
+              <div class="mini-stat">
+                <div class="kpi-lbl">動態門檻 &tau;(A)</div>
+                <div id="out-tau" class="mono fw-b c-primary" style="font-size:15px;">0.045</div>
+              </div>
+              <div class="mini-stat">
+                <div class="kpi-lbl">風險 − 門檻</div>
+                <div id="out-diff" class="mono fw-b c-success" style="font-size:15px;">+0.007</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-7 scroll-x">
+            <svg id="tau-curve-svg" viewBox="0 0 540 215" style="width:100%; min-width:420px; height:auto; display:block;" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ALP DEMAND DISTRIBUTION -->
+    <section data-section="alp" class="card">
+      <div class="sec-head">
+        <div>
+          <h2>3. ALP 原始資料需求分布特性（歷史 864 個 30 分鐘窗 × 7,074 活躍 SKU）</h2>
+          <p class="muted">
+            由 2021-08-19 以前之實際 ALP 訓練窗直接計算：呈現強烈的<b>負二項過度離散（Var/Mean &gt; 1）</b>、<b>高度零膨脹</b>與<b>極端長尾集中</b>，證實常態／卜瓦松假設會嚴重低估爆單風險。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="subcard" style="text-align:center;">
+          <div class="kpi-lbl">過度離散 SKU 占比</div>
+          <div class="kpi-val c-err" style="font-size:18px;">74.2%</div>
+          <div class="kpi-lbl">5,249 / 7,074 (VMR &gt; 1)</div>
+        </div>
+        <div class="subcard" style="text-align:center;">
+          <div class="kpi-lbl">VMR 中位數 / P90 / P99</div>
+          <div class="kpi-val" style="font-size:18px;">2.0 / 7.8 / 34.6</div>
+          <div class="kpi-lbl">卜瓦松理論值僅 1.0</div>
+        </div>
+        <div class="subcard" style="text-align:center;">
+          <div class="kpi-lbl">ABC 銷量集中度</div>
+          <div class="kpi-val c-primary" style="font-size:18px;">前 20% 占 88.7%</div>
+          <div class="kpi-lbl">前 10% SKU 占 77.2%</div>
+        </div>
+        <div class="subcard" style="text-align:center;">
+          <div class="kpi-lbl">30 分鐘窗零膨脹／尖峰</div>
+          <div class="kpi-val c-warn" style="font-size:18px;">97.6% 為零</div>
+          <div class="kpi-lbl">全倉中位 57 vs 峰值 15,040件</div>
+        </div>
+      </div>
+
+      <div class="scroll-x">
+        <svg viewBox="0 0 880 255" style="width:100%; min-width:660px; height:auto; display:block;" xmlns="http://www.w3.org/2000/svg">
+          <text x="16" y="22" font-size="13" font-weight="700" fill="var(--foreground)">各 SKU 30 分鐘需求之「變異數／平均數比值（VMR = Var/Mean）」實測分布</text>
+          <text x="16" y="40" font-size="12" fill="var(--muted-foreground)">VMR = 1 為卜瓦松分布基準；右側 74.2% 全部屬於過度離散（負二項厚尾特徵），極端品項 VMR &gt; 30</text>
+
+          <line x1="68" y1="58" x2="68" y2="205" stroke="var(--border)" stroke-width="1.5" />
+          <line x1="68" y1="205" x2="840" y2="205" stroke="var(--border)" stroke-width="1.5" />
+
+          <line x1="68" y1="156" x2="840" y2="156" stroke="var(--card-border)" stroke-dasharray="3,3" />
+          <line x1="68" y1="107" x2="840" y2="107" stroke="var(--card-border)" stroke-dasharray="3,3" />
+          <line x1="68" y1="58" x2="840" y2="58" stroke="var(--card-border)" stroke-dasharray="3,3" />
+          <text x="60" y="209" text-anchor="end" font-size="12" fill="var(--muted-foreground)">0%</text>
+          <text x="60" y="160" text-anchor="end" font-size="12" fill="var(--muted-foreground)">10%</text>
+          <text x="60" y="111" text-anchor="end" font-size="12" fill="var(--muted-foreground)">20%</text>
+          <text x="60" y="62" text-anchor="end" font-size="12" fill="var(--muted-foreground)">30%</text>
+
+          <line x1="208" y1="54" x2="208" y2="205" stroke="var(--warning)" stroke-width="1.6" stroke-dasharray="5,4" />
+          <text x="215" y="68" font-size="12" font-weight="700" fill="var(--warning)">VMR &gt; 1 過度離散區（74.2% 符合負二項）&rarr;</text>
+
+          <rect x="96" y="78.6" width="88" height="126.4" rx="5" fill="var(--muted-foreground)" opacity="0.55" />
+          <text x="140" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">25.8%</text>
+          <text x="140" y="224" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">&le; 1.0</text>
+          <text x="140" y="242" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">1,825 SKU</text>
+
+          <rect x="224" y="81.0" width="88" height="124.0" rx="5" fill="var(--chart-2)" />
+          <text x="268" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-2)">25.3%</text>
+          <text x="268" y="224" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">(1, 2]</text>
+          <text x="268" y="242" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">1,788 SKU</text>
+
+          <rect x="352" y="59.0" width="88" height="146.0" rx="5" fill="var(--chart-1)" />
+          <text x="396" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-1)">29.8%</text>
+          <text x="396" y="224" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">(2, 5]</text>
+          <text x="396" y="242" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">2,108 SKU</text>
+
+          <rect x="480" y="142.3" width="88" height="62.7" rx="5" fill="var(--chart-3)" />
+          <text x="524" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-3)">12.8%</text>
+          <text x="524" y="224" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">(5, 10]</text>
+          <text x="524" y="242" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">907 SKU</text>
+
+          <rect x="608" y="180.5" width="88" height="24.5" rx="5" fill="var(--warning)" />
+          <text x="652" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warning)">5.0%</text>
+          <text x="652" y="224" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">(10, 30]</text>
+          <text x="652" y="242" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">356 SKU</text>
+
+          <rect x="736" y="198.6" width="88" height="6.4" rx="3" fill="var(--error)" />
+          <text x="780" y="191" text-anchor="middle" font-size="12" font-weight="700" fill="var(--error)">1.3% (極端爆單)</text>
+          <text x="780" y="224" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">&gt; 30</text>
+          <text x="780" y="242" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">90 SKU</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECTION 4: POD SKU DIVERSITY -->
+    <section data-section="podsku" class="card">
+      <div class="sec-head">
+        <div>
+          <h2>4. Pod 上面應該放多少 SKU？（Design 3 混合度驗證結果）</h2>
+          <p class="muted">
+            完整 KAIROS Large Design 3（1,176 座 400 kg 貨架、7,336 SKU，數學覆蓋下界 = 7,336 ÷ 1,176 ≈ <b>6.24 SKU/Pod</b>）：在完整 KAIROS 演算法下無舊論文的中間甜蜜點，愈集中（<code>sku06</code>）愈佳；後續因應重品（如 2L 瓶裝水）單架 400 kg 物理上限做因果分架，凍結為平均 <b>7.25 SKU/Pod</b> 作為後續動態補貨與 RL 標準環境。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard scroll-x">
+          <svg viewBox="0 0 430 245" style="width:100%; min-width:340px; height:auto; display:block;" xmlns="http://www.w3.org/2000/svg">
+            <text x="10" y="20" font-size="13" font-weight="700" fill="var(--foreground)">KAIROS 完整演算法：sku06 / sku15 / sku26</text>
+            <text x="10" y="38" font-size="12" fill="var(--muted-foreground)">單筆完單能耗 (kJ/order，越低越好) vs 揀貨堆疊率 (件/架)</text>
+
+            <line x1="54" y1="54" x2="54" y2="190" stroke="var(--border)" stroke-width="1.4" />
+            <line x1="54" y1="190" x2="412" y2="190" stroke="var(--border)" stroke-width="1.4" />
+            <text x="46" y="194" text-anchor="end" font-size="12" fill="var(--muted-foreground)">10</text>
+            <text x="46" y="149" text-anchor="end" font-size="12" fill="var(--muted-foreground)">12</text>
+            <text x="46" y="104" text-anchor="end" font-size="12" fill="var(--muted-foreground)">14</text>
+            <text x="46" y="59" text-anchor="end" font-size="12" fill="var(--muted-foreground)">16</text>
+
+            <rect x="82" y="127.4" width="76" height="62.6" rx="5" fill="var(--success)" />
+            <text x="120" y="121" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">12.76 kJ ★</text>
+            <text x="120" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">sku06 (最優)</text>
+            <text x="120" y="226" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">完單 2,020 | 5.34件/架</text>
+
+            <rect x="196" y="114.7" width="76" height="75.3" rx="5" fill="var(--chart-2)" />
+            <text x="234" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-2)">13.32 kJ</text>
+            <text x="234" y="208" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">sku15</text>
+            <text x="234" y="226" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">完單 2,014 | 4.69件/架</text>
+
+            <rect x="310" y="85.5" width="76" height="104.5" rx="5" fill="var(--warning)" />
+            <text x="348" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warning)">14.61 kJ</text>
+            <text x="348" y="208" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">sku26</text>
+            <text x="348" y="226" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">完單 2,001 | 3.97件/架</text>
+          </svg>
+        </div>
+
+        <div class="subcard scroll-x">
+          <div class="fw-b" style="font-size:12.5px; margin-bottom:8px;">KAIROS vs. 簡單貪婪 SEQU 全組對照（28,800 秒，2021-08-20 班次）</div>
+          <table>
+            <thead>
+              <tr>
+                <th>演算法 / 配置</th>
+                <th class="tr-r">完單數</th>
+                <th class="tr-r">已完單等待</th>
+                <th class="tr-r">單均能耗</th>
+                <th class="tr-r">揀貨堆疊率</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="tr-card fw-b">
+                <td class="c-success">KAIROS · sku06 ★</td>
+                <td class="tr-r">2,020</td>
+                <td class="tr-r">796.9 s</td>
+                <td class="tr-r c-success">12.761 kJ</td>
+                <td class="tr-r">5.338</td>
+              </tr>
+              <tr>
+                <td>KAIROS · sku15</td>
+                <td class="tr-r">2,014</td>
+                <td class="tr-r">815.7 s</td>
+                <td class="tr-r">13.322 kJ</td>
+                <td class="tr-r">4.692</td>
+              </tr>
+              <tr>
+                <td>KAIROS · sku26</td>
+                <td class="tr-r">2,001</td>
+                <td class="tr-r">821.5 s</td>
+                <td class="tr-r">14.611 kJ</td>
+                <td class="tr-r">3.973</td>
+              </tr>
+              <tr style="color:var(--muted-foreground);">
+                <td>SEQU · sku06</td>
+                <td class="tr-r">1,150</td>
+                <td class="tr-r">2,307.8 s</td>
+                <td class="tr-r">32.645 kJ</td>
+                <td class="tr-r">3.248</td>
+              </tr>
+              <tr style="color:var(--muted-foreground);">
+                <td>SEQU · sku10 / 15 / 20</td>
+                <td class="tr-r">1,108~1,062</td>
+                <td class="tr-r">2,101~2,808 s</td>
+                <td class="tr-r">34.8~39.7 kJ</td>
+                <td class="tr-r">3.24~2.73</td>
+              </tr>
+              <tr style="color:var(--muted-foreground);">
+                <td>SEQU · sku26</td>
+                <td class="tr-r">1,259</td>
+                <td class="tr-r">2,718.4 s</td>
+                <td class="tr-r">35.962 kJ</td>
+                <td class="tr-r">2.804</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="muted" style="margin-top:10px;">
+            <b style="color:var(--foreground);">重點判讀：</b>舊文獻的「高混放甜蜜點」屬簡化規則下的結果；在 KAIROS M4G 協同揀貨下，<code>sku06</code> 把單架庫存深度做深，堆疊率高達 <b>5.34 件/架</b>、少搬 796 架（2,487 vs 3,283），單均能耗比 <code>sku26</code> 省 <b>12.7%</b>。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: DYNAMIC THRESHOLD RESULTS -->
+    <section data-section="results" class="card">
+      <div class="sec-head">
+        <div>
+          <h2>5. 動態門檻核心實證結果（同趟消融 ＋ 三天跨日表現）</h2>
+          <p class="muted">
+            比較四組策略：<b>R 無門檻</b>、<b>F* 固定門檻</b>、<b>D* 動態經驗 (0.06, 0.015)</b>、<b>Bayes-NB D* 貝氏負二項動態</b>（均採 Home-Pod 1B2A 與完整 KAIROS）。
+          </p>
+        </div>
+        <div class="seg-group">
+          <button type="button" id="metric-btn-energy" class="seg-btn active">檢視能耗 (kJ)</button>
+          <button type="button" id="metric-btn-so" class="seg-btn">檢視缺貨單位秒數</button>
+        </div>
+      </div>
+
+      <div class="grid-12" style="margin-bottom:14px;">
+        <div class="col-7 subcard scroll-x">
+          <svg id="crossday-svg" viewBox="0 0 540 250" style="width:100%; min-width:440px; height:auto; display:block;" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="col-5 subcard">
+          <div class="fw-b c-primary" style="font-size:12.5px;">關鍵因果證據：同 &tau;<sub>0</sub>=0.10、同為 110 趟補貨</div>
+          <div class="muted" style="margin-bottom:10px;">08/19 8小時：固定門檻 (w=0) vs. 動態 N* (w=0.03)</div>
+          <div class="ablation-row"><span>完單數</span><span>固定 1,523 &rarr; <b class="c-success">動態 1,524 (+1)</b></span></div>
+          <div class="ablation-row"><span>全母單平均等待</span><span>固定 500.4 s &rarr; <b class="c-success">動態 486.8 s (-13.5 s)</b></span></div>
+          <div class="ablation-row"><span>全機隊總機械能耗</span><span>固定 23,718 kJ &rarr; <b class="c-success">動態 23,557 kJ (-161 kJ)</b></span></div>
+          <div class="ablation-row"><span>全倉缺貨單位秒數</span><span>固定 91,244 &rarr; <b class="c-success">動態 86,281 (-5.4%)</b></span></div>
+          <div class="ablation-row"><span>事前預警放行比例</span><span>固定 7.3% &rarr; <b class="c-primary">動態 10.0% (+37%)</b></span></div>
+          <p class="muted" style="margin-top:8px;">
+            <b style="color:var(--foreground);">意義：</b>完全不增加派車次數（精確同為 110 趟），只靠替代架數動態優先權重排「誰先出車」，五項指標全部勝出。
+          </p>
+        </div>
+      </div>
+
+      <div class="scroll-x">
+        <table>
+          <thead>
+            <tr>
+              <th>日期場景</th>
+              <th>策略</th>
+              <th class="tr-r">完單 / 總單</th>
+              <th class="tr-r">總能耗 (vs R)</th>
+              <th class="tr-r">全母單均等</th>
+              <th class="tr-r">補貨趟數</th>
+              <th class="tr-r">缺貨單位秒數</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td rowspan="4" class="fw-b">08/19 常態日<br/><span class="muted" style="font-weight:400;">1,524 單</span></td><td>R 無門檻</td><td class="tr-r">1,522 / 1,524</td><td class="tr-r">28,930 kJ</td><td class="tr-r">596.8 s</td><td class="tr-r">959 趟</td><td class="tr-r">81,770</td></tr>
+            <tr><td>F* 固定經驗</td><td class="tr-r">1,523 / 1,524</td><td class="tr-r">23,652 (-18.2%)</td><td class="tr-r">497.1 s</td><td class="tr-r">111 趟</td><td class="tr-r">87,242</td></tr>
+            <tr><td class="fw-b c-primary">D* 動態經驗</td><td class="tr-r">1,524 / 1,524</td><td class="tr-r fw-b c-success">23,505 (-18.8%)</td><td class="tr-r">499.0 s</td><td class="tr-r">127 趟</td><td class="tr-r">87,783</td></tr>
+            <tr class="tr-hl"><td class="fw-b c-err">Bayes-NB D*</td><td class="tr-r">1,523 / 1,524</td><td class="tr-r">24,310 (-16.0%)</td><td class="tr-r">532.0 s</td><td class="tr-r">213 趟</td><td class="tr-r fw-b c-success">76,745 (-6.1% vs R!)</td></tr>
+
+            <tr><td rowspan="4" class="fw-b">08/20 尖峰日<br/><span class="muted" style="font-weight:400;">2,878 單 (1.85×)</span></td><td>R 無門檻</td><td class="tr-r">2,607 / 2,878</td><td class="tr-r">52,349 kJ</td><td class="tr-r">1,383.6 s</td><td class="tr-r">1,712 趟</td><td class="tr-r">469,400</td></tr>
+            <tr><td>F* 固定經驗</td><td class="tr-r">2,603 / 2,878</td><td class="tr-r">43,327 (-17.2%)</td><td class="tr-r">1,154.2 s</td><td class="tr-r">361 趟</td><td class="tr-r">1,164,722</td></tr>
+            <tr><td class="fw-b c-primary">D* 動態經驗</td><td class="tr-r">2,599 / 2,878</td><td class="tr-r fw-b c-success">42,482 (-18.8%)</td><td class="tr-r">1,166.0 s</td><td class="tr-r">360 趟</td><td class="tr-r">921,904 (-20.8% vs F*)</td></tr>
+            <tr class="tr-hl"><td class="fw-b c-err">Bayes-NB D*</td><td class="tr-r">2,565 / 2,878</td><td class="tr-r">44,267 (-15.4%)</td><td class="tr-r">1,216.5 s</td><td class="tr-r">520 趟</td><td class="tr-r fw-b c-success">804,274 (-31.0% vs F*)</td></tr>
+
+            <tr><td rowspan="4" class="fw-b">08/21 未見保留<br/><span class="muted" style="font-weight:400;">1,019 單 + 突波</span></td><td>R 無門檻</td><td class="tr-r">983 / 1,019</td><td class="tr-r">14,916 kJ</td><td class="tr-r">518.5 s</td><td class="tr-r">542 趟</td><td class="tr-r">620,103</td></tr>
+            <tr><td>F* 固定經驗</td><td class="tr-r">981 / 1,019</td><td class="tr-r">12,352 (-17.2%)</td><td class="tr-r">487.3 s</td><td class="tr-r">133 趟</td><td class="tr-r">1,216,336</td></tr>
+            <tr><td class="fw-b c-primary">D* 動態經驗</td><td class="tr-r">981 / 1,019</td><td class="tr-r fw-b c-success">12,345 (-17.2%)</td><td class="tr-r">488.9 s</td><td class="tr-r">137 趟</td><td class="tr-r">1,149,712 (-5.5% vs F*)</td></tr>
+            <tr class="tr-hl"><td class="fw-b c-err">Bayes-NB D*</td><td class="tr-r">980 / 1,019</td><td class="tr-r">12,744 (-14.6%)</td><td class="tr-r">508.3 s</td><td class="tr-r">179 趟</td><td class="tr-r fw-b c-success">664,152 (-42.2% vs D*!)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 6: FLEET RATIO SENSITIVITY -->
+    <section data-section="ratio" class="card">
+      <div class="sec-head">
+        <div>
+          <h2>6. 揀貨／補貨用車比例敏感度分析（Stage C1：補 : 揀權重 = 1:3 / 1:2 / 1:1）</h2>
+          <p class="muted">
+            測試將補貨車配額權重由 25% &rarr; 33%（官方預設 1:2）&rarr; 50% 時，無門檻 <code>R</code> 與動態門檻 <code>D* (0.06, 0.015)</code> 對揀貨等待與總能耗的衝擊（2021-08-19 完整 8 小時，75 台車）。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard scroll-x">
+          <svg viewBox="0 0 430 250" style="width:100%; min-width:350px; height:auto; display:block;" xmlns="http://www.w3.org/2000/svg">
+            <text x="10" y="20" font-size="13" font-weight="700" fill="var(--foreground)">全母單平均等待時間（秒，越低越好）</text>
+            <rect x="242" y="28" width="12" height="12" rx="2" fill="var(--muted-foreground)" opacity="0.6" />
+            <text x="258" y="38" font-size="12" fill="var(--muted-foreground)">R 無門檻</text>
+            <rect x="330" y="28" width="12" height="12" rx="2" fill="var(--chart-1)" />
+            <text x="346" y="38" font-size="12" font-weight="700" fill="var(--chart-1)">D* 動態</text>
+
+            <line x1="50" y1="54" x2="50" y2="196" stroke="var(--border)" stroke-width="1.4" />
+            <line x1="50" y1="196" x2="416" y2="196" stroke="var(--border)" stroke-width="1.4" />
+            <text x="44" y="200" text-anchor="end" font-size="12" fill="var(--muted-foreground)">0</text>
+            <text x="44" y="162" text-anchor="end" font-size="12" fill="var(--muted-foreground)">250</text>
+            <text x="44" y="124" text-anchor="end" font-size="12" fill="var(--muted-foreground)">500</text>
+            <text x="44" y="86" text-anchor="end" font-size="12" fill="var(--muted-foreground)">750</text>
+
+            <rect x="74" y="102.8" width="38" height="93.2" rx="4" fill="var(--muted-foreground)" opacity="0.6" />
+            <text x="93" y="97" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">558s</text>
+            <rect x="116" y="112.5" width="38" height="83.5" rx="4" fill="var(--chart-1)" />
+            <text x="135" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-1)">500s</text>
+            <text x="114" y="215" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">1:3 (19補/56揀)</text>
+            <text x="114" y="233" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">快 58.6 s</text>
+
+            <rect x="196" y="96.3" width="38" height="99.7" rx="4" fill="var(--muted-foreground)" opacity="0.6" />
+            <text x="215" y="90" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">597s</text>
+            <rect x="238" y="112.7" width="38" height="83.3" rx="4" fill="var(--chart-1)" />
+            <text x="257" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-1)">499s</text>
+            <text x="236" y="215" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">1:2 (25補/50揀)</text>
+            <text x="236" y="233" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">快 97.7 s</text>
+
+            <rect x="318" y="63.8" width="38" height="132.2" rx="4" fill="var(--error)" opacity="0.85" />
+            <text x="337" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="var(--error)">792s!</text>
+            <rect x="360" y="99.5" width="38" height="96.5" rx="4" fill="var(--chart-1)" />
+            <text x="379" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-1)">578s</text>
+            <text x="358" y="215" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">1:1 (38補/37揀)</text>
+            <text x="358" y="233" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">快 213.7 s (-27%)</text>
+          </svg>
+        </div>
+
+        <div class="subcard scroll-x">
+          <div class="fw-b" style="font-size:12.5px; margin-bottom:8px;">完整數值對照（08/19 8小時，75 台機器人）</div>
+          <table>
+            <thead>
+              <tr>
+                <th>補 : 揀權重</th>
+                <th>策略</th>
+                <th class="tr-r">完單</th>
+                <th class="tr-r">均等</th>
+                <th class="tr-r">總能耗 (省%)</th>
+                <th class="tr-r">補貨趟數</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td rowspan="2" class="fw-b">1 : 3<br/><span class="muted" style="font-weight:400;">19補 / 56揀</span></td><td>R 無門檻</td><td class="tr-r">1,524</td><td class="tr-r">558.3 s</td><td class="tr-r">28,861 kJ</td><td class="tr-r">952 趟</td></tr>
+              <tr class="tr-card"><td class="fw-b c-primary">D* 動態</td><td class="tr-r">1,523</td><td class="tr-r fw-b c-success">499.7 s</td><td class="tr-r fw-b c-success">23,710 (-17.8%)</td><td class="tr-r">122 趟</td></tr>
+
+              <tr><td rowspan="2" class="fw-b">1 : 2 ★<br/><span class="muted" style="font-weight:400;">25補 / 50揀</span></td><td>R 無門檻</td><td class="tr-r">1,522</td><td class="tr-r">596.8 s</td><td class="tr-r">28,930 kJ</td><td class="tr-r">959 趟</td></tr>
+              <tr class="tr-card"><td class="fw-b c-primary">D* 動態</td><td class="tr-r">1,524</td><td class="tr-r fw-b c-success">499.0 s</td><td class="tr-r fw-b c-success">23,505 (-18.8%)</td><td class="tr-r">127 趟</td></tr>
+
+              <tr><td rowspan="2" class="fw-b">1 : 1<br/><span class="muted" style="font-weight:400;">38補 / 37揀</span></td><td class="c-err">R 無門檻</td><td class="tr-r c-err">1,519</td><td class="tr-r fw-b c-err">791.6 s</td><td class="tr-r">28,836 kJ</td><td class="tr-r">950 趟</td></tr>
+              <tr class="tr-card"><td class="fw-b c-primary">D* 動態</td><td class="tr-r">1,522</td><td class="tr-r fw-b c-success">577.9 s</td><td class="tr-r fw-b c-success">23,602 (-18.2%)</td><td class="tr-r">137 趟</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:10px; padding:10px; border-radius:8px; background:var(--card); border:1px solid var(--border); font-size:12.5px; color:var(--muted-foreground);">
+            <b style="color:var(--foreground);">管理洞見與配比結論：</b><code>1:2</code> 正好對應 6 補貨站 vs. 12 揀貨站（每站約 4.17 台車），且 <code>D*</code> 在 <code>1:2</code> 四項指標皆優於 <code>1:3</code>（缺貨少 24.3%）；往 <code>1:1</code> 偏移時 <code>R</code> 搶車崩潰至 791.6 s，而 <code>D*</code> 靠少 86% 補貨趟數穩住系統並持續省電約 18%。
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // Theme toggle
+    const themeBtn = document.getElementById('theme-toggle');
+    themeBtn.addEventListener('click', () => {
+      const dark = document.documentElement.classList.toggle('dark');
+      themeBtn.textContent = dark ? '切換淺色模式' : '切換深色模式';
+    });
+
+    // Tab switching
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('[data-section]');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+        sections.forEach(sec => {
+          sec.style.display = (target === 'all' || sec.dataset.section === target) ? '' : 'none';
+        });
+      });
+    });
+
+    // Flowchart interactive details
+    const stepInfo = {
+      1: {
+        title: '① 固定 ROP 觸發（SKU 層級備貨線 · Can-Order）',
+        desc: '由 ItemManager.cs 追蹤每支 SKU 的淨庫存水位 invPos = 可用存量 + 在途補貨 − 未分配開放需求。一旦 invPos ≤ ceil(0.75 × init)，立即於補貨入口建立對應 SKU 的標準補貨箱並計入在途量，防止重複叫箱。此階段不派車，只決定「誰能進待補池」。'
+      },
+      2: {
+        title: '② Home-Pod 待補貨池（PENDING 集貨搭便車區）',
+        desc: '依 Home-Pod 實務規則（PreferExistingSkuPod=true），每箱優先指定回該 SKU 原本所屬的貨架，留在 SamePodBundleManager 的 PENDING 佇列等待。因為不會一觸發就發車，同架其他陸續跌破 ROP 的 SKU 會自然匯集到同一批，使單趟載運量從無門檻的 1.65 箱躍升至 4.48～5.71 箱！'
+      },
+      3: {
+        title: '③ 貨架聯合缺貨風險評估（OR 聯集，不是全部達標）',
+        desc: '每 15 秒檢查各座有待補箱的 Pod，計算「這批待補 SKU 中至少有一支在未來保護窗內發生全倉缺貨」的機率 R(p,t)。經驗版直接用 864 個歷史 30 分鐘窗統計；貝氏負二項延伸版則以 Gamma–Poisson 後驗搭配全倉爆單倍率 g(t) 與內生補貨 P90 前置時間即時更新。'
+      },
+      4: {
+        title: '④ 替代貨架數動態門檻閘門（τ(A) = clip(τ₀ − w·A)）',
+        desc: '計算此批 SKU 在全倉還剩幾座替代貨架 n，轉為稀缺度 A = 1/(1+n)（加權平均，無開放訂單時啟用 1B 未來缺貨情境權重）。獨苗架（A=1）門檻壓低、優先放行；多備援架（A小）門檻較高、留在 PENDING 繼續湊批。只要 R(p,t) ≥ τ(A) 即觸發整批放行！'
+      },
+      5: {
+        title: '⑤ 整批放行並拉去補貨站（InputStation）一次上架',
+        desc: '達標的 Pod 標記為 RELEASED，進入補貨車隊派工候選池（當空載車面前有 ≥2 座同站已放行 Pod 時，即進入論文第二主線 RL 選架 A/B/C）。機器人將該 400 kg 貨架拖至補貨站（InputStation），一次上架同架所有待補箱後送回儲位，庫存隨即更新供揀貨站（OutputStation）使用。'
+      }
+    };
+    const stepTitle = document.getElementById('step-title');
+    const stepDesc = document.getElementById('step-desc');
+    document.querySelectorAll('.step-node').forEach(node => {
+      node.addEventListener('click', () => {
+        const id = node.dataset.step;
+        const info = stepInfo[id];
+        if (!info) return;
+        stepTitle.textContent = info.title;
+        stepDesc.textContent = info.desc;
+        for (let i = 1; i <= 5; i++) {
+          const r = document.getElementById('node-rect-' + i);
+          if (r) r.setAttribute('stroke-width', String(i) === id ? '3.2' : '1.8');
+        }
+      });
+    });
+
+    // Dynamic threshold simulator
+    const slN = document.getElementById('sl-n');
+    const slTau0 = document.getElementById('sl-tau0');
+    const slW = document.getElementById('sl-w');
+    const slRisk = document.getElementById('sl-risk');
+    const tauSvg = document.getElementById('tau-curve-svg');
+
+    function updateThresholdSim() {
+      const n = parseInt(slN.value, 10);
+      const tau0 = parseFloat(slTau0.value);
+      const w = parseFloat(slW.value);
+      const risk = parseFloat(slRisk.value);
+      const A = 1.0 / (1.0 + n);
+      const tau = Math.max(0.005, Math.min(0.35, tau0 - w * A));
+      const diff = risk - tau;
+      const released = risk >= tau;
+
+      document.getElementById('val-n').textContent = n === 0 ? '0 架（全倉獨苗）' : `${n} 架替代備援`;
+      document.getElementById('val-tau0').textContent = tau0.toFixed(3);
+      document.getElementById('val-w').textContent = w.toFixed(3);
+      document.getElementById('val-risk').textContent = `${(risk * 100).toFixed(1)}% (${risk.toFixed(3)})`;
+      document.getElementById('out-A').textContent = A.toFixed(3);
+      document.getElementById('out-tau').textContent = tau.toFixed(3);
+      const outDiff = document.getElementById('out-diff');
+      outDiff.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(3);
+      outDiff.style.color = released ? 'var(--success)' : 'var(--warning)';
+
+      const badge = document.getElementById('gate-badge');
+      if (released) {
+        badge.textContent = '放行 RELEASED（整批拉去補貨站）';
+        badge.style.background = 'var(--success)';
+      } else {
+        badge.textContent = '續等 PENDING（留待補池湊批）';
+        badge.style.background = 'var(--warning)';
+      }
+
+      const yMax = 0.16;
+      const sx = idx => 72 + idx * 84;
+      const sy = v => 176 - (Math.min(yMax, Math.max(0, v)) / yMax) * 140;
+
+      let pts = [];
+      let dots = '';
+      for (let k = 0; k <= 5; k++) {
+        const ak = 1.0 / (1.0 + k);
+        const tk = Math.max(0.005, Math.min(0.35, tau0 - w * ak));
+        const x = sx(k), y = sy(tk);
+        pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        const isCur = k === n;
+        dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isCur ? 7 : 4.5}" fill="${isCur ? 'var(--chart-1)' : 'var(--card)'}" stroke="var(--chart-1)" stroke-width="2" />`;
+        dots += `<text x="${x.toFixed(1)}" y="${(y - 11).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="${isCur ? '700' : '500'}" fill="${isCur ? 'var(--chart-1)' : 'var(--muted-foreground)'}">${(tk * 100).toFixed(1)}%</text>`;
+        dots += `<text x="${x.toFixed(1)}" y="196" text-anchor="middle" font-size="12" font-weight="${isCur ? '700' : '500'}" fill="${isCur ? 'var(--foreground)' : 'var(--muted-foreground)'}">n=${k}${k === 0 ? '獨苗' : ''}</text>`;
+      }
+      const ry = sy(risk);
+      const curX = sx(n), curY = sy(tau);
+
+      tauSvg.innerHTML = `
+        <text x="12" y="18" font-size="12" font-weight="700" fill="var(--foreground)">替代貨架數 n vs. 放行門檻 τ(A)（實線）與當前 Pod 風險 R（橫虛線）</text>
+        <line x1="56" y1="34" x2="56" y2="176" stroke="var(--border)" stroke-width="1.3" />
+        <line x1="56" y1="176" x2="520" y2="176" stroke="var(--border)" stroke-width="1.3" />
+        ${[0, 0.04, 0.08, 0.12, 0.16].map(v => `
+          <line x1="56" y1="${sy(v).toFixed(1)}" x2="520" y2="${sy(v).toFixed(1)}" stroke="var(--card-border)" stroke-dasharray="2,3" />
+          <text x="50" y="${(sy(v) + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${Math.round(v * 100)}%</text>
+        `).join('')}
+        <polyline points="${pts.join(' ')}" fill="none" stroke="var(--chart-1)" stroke-width="2.5" />
+        <line x1="56" y1="${ry.toFixed(1)}" x2="520" y2="${ry.toFixed(1)}" stroke="${released ? 'var(--success)' : 'var(--warning)'}" stroke-width="2" stroke-dasharray="6,4" />
+        <text x="518" y="${(ry - 6).toFixed(1)}" text-anchor="end" font-size="12" font-weight="700" fill="${released ? 'var(--success)' : 'var(--warning)'}">當前風險 R = ${(risk * 100).toFixed(1)}%</text>
+        <line x1="${curX.toFixed(1)}" y1="${curY.toFixed(1)}" x2="${curX.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${released ? 'var(--success)' : 'var(--warning)'}" stroke-width="2.5" />
+        ${dots}
+      `;
+    }
+    [slN, slTau0, slW, slRisk].forEach(el => el.addEventListener('input', updateThresholdSim));
+    updateThresholdSim();
+
+    // Cross-day chart
+    const crossSvg = document.getElementById('crossday-svg');
+    const btnEnergy = document.getElementById('metric-btn-energy');
+    const btnSo = document.getElementById('metric-btn-so');
+    const crossData = {
+      energy: {
+        title: '三日全機隊總機械能耗（相對 R 無門檻 = 100%，越低越省電）',
+        yMax: 115,
+        ticks: [0, 25, 50, 75, 100],
+        groups: [
+          { label: '08/19 常態', vals: [100.0, 81.8, 81.2, 84.0], txts: ['100%', '82%', '81%', '84%'] },
+          { label: '08/20 尖峰', vals: [100.0, 82.8, 81.2, 84.6], txts: ['100%', '83%', '81%', '85%'] },
+          { label: '08/21 保留', vals: [100.0, 82.8, 82.8, 85.4], txts: ['100%', '83%', '83%', '85%'] },
+        ]
+      },
+      so: {
+        title: '三日全倉缺貨單位秒數（相對 R 無門檻 = 100%，越低越穩）',
+        yMax: 265,
+        ticks: [0, 50, 100, 150, 200, 250],
+        groups: [
+          { label: '08/19 常態', vals: [100.0, 106.7, 107.4, 93.9], txts: ['100%', '107%', '107%', '94%★'] },
+          { label: '08/20 尖峰', vals: [100.0, 248.1, 196.4, 171.3], txts: ['100%', '248%', '196%', '171%'] },
+          { label: '08/21 保留', vals: [100.0, 196.2, 185.4, 107.1], txts: ['100%', '196%', '185%', '107%★'] },
+        ]
+      }
+    };
+    const seriesColors = ['var(--muted-foreground)', 'var(--chart-2)', 'var(--chart-1)', 'var(--chart-4)'];
+    const seriesNames = ['R 無門檻', 'F* 固定', 'D* 動態', 'Bayes-NB D*'];
+
+    function renderCrossDay(mode) {
+      const cfg = crossData[mode];
+      const sy = v => 206 - (v / cfg.yMax) * 142;
+      const y100 = sy(100);
+      let legend = seriesNames.map((n, i) => `
+        <rect x="${20 + i * 124}" y="30" width="11" height="11" rx="2" fill="${seriesColors[i]}" opacity="${i === 0 ? 0.6 : 1}" />
+        <text x="${35 + i * 124}" y="40" font-size="12" font-weight="${i >= 2 ? '700' : '500'}" fill="${i === 0 ? 'var(--muted-foreground)' : seriesColors[i]}">${n}</text>
+      `).join('');
+
+      let bars = '';
+      cfg.groups.forEach((g, gi) => {
+        const gx = 74 + gi * 152;
+        g.vals.forEach((v, bi) => {
+          const bx = gx + bi * 31;
+          const h = (v / cfg.yMax) * 142;
+          const y = 206 - h;
+          bars += `<rect x="${bx}" y="${y.toFixed(1)}" width="26" height="${h.toFixed(1)}" rx="3" fill="${seriesColors[bi]}" opacity="${bi === 0 ? 0.6 : 1}" />`;
+          bars += `<text x="${bx + 13}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="${bi === 3 ? '700' : '600'}" fill="${bi === 0 ? 'var(--muted-foreground)' : seriesColors[bi]}">${g.txts[bi]}</text>`;
+        });
+        bars += `<text x="${gx + 60}" y="228" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">${g.label}</text>`;
+      });
+
+      crossSvg.innerHTML = `
+        <text x="14" y="18" font-size="12.5" font-weight="700" fill="var(--foreground)">${cfg.title}</text>
+        ${legend}
+        <line x1="56" y1="56" x2="56" y2="206" stroke="var(--border)" stroke-width="1.3" />
+        <line x1="56" y1="206" x2="526" y2="206" stroke="var(--border)" stroke-width="1.3" />
+        ${cfg.ticks.map(t => `
+          <line x1="56" y1="${sy(t).toFixed(1)}" x2="526" y2="${sy(t).toFixed(1)}" stroke="var(--card-border)" stroke-dasharray="${t === 100 ? '5,3' : '2,3'}" />
+          <text x="50" y="${(sy(t) + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${t}%</text>
+        `).join('')}
+        <line x1="56" y1="${y100.toFixed(1)}" x2="526" y2="${y100.toFixed(1)}" stroke="var(--warning)" stroke-width="1.4" stroke-dasharray="5,4" />
+        ${bars}
+      `;
+    }
+
+    btnEnergy.addEventListener('click', () => {
+      btnEnergy.classList.add('active');
+      btnSo.classList.remove('active');
+      renderCrossDay('energy');
+    });
+    btnSo.addEventListener('click', () => {
+      btnSo.classList.add('active');
+      btnEnergy.classList.remove('active');
+      renderCrossDay('so');
+    });
+    renderCrossDay('energy');
+  </script>
+</body>
+</html>
