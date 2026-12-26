@@ -270,21 +270,21 @@
           <span class="pill">KAIROS Large Design 3 · 75 車 / 1,176 架 (400 kg) / 12 揀 6 補</span>
           <h1>RMFS 動態補貨全流程、核心公式與實證結果視覺化總覽</h1>
           <p class="muted">
-            本頁為零外部依賴單一檔案（可離線直接開啟互動）。所有數據皆來自已獨立對帳的原始模擬輸出（Design 3 SKU 混合度 8 場＋Home-Pod 1B2A 核心 37 場＋貝氏負二項延伸 3 場＋ALP 歷史 864 窗實測）。
+            本頁為零外部依賴單一檔案（可離線直接開啟互動）。所有數據皆來自已獨立對帳的原始模擬輸出（Design 3 SKU 混合度 8 場＋Home-Pod 核心 37 場＋貝氏延伸 3 場＋L1–L8 嚴謹修補 22 場＝共 70 場完整獨立覆核）。
           </p>
         </div>
         <div class="kpi-grid">
           <div class="kpi-item">
-            <div class="kpi-lbl">核心節能</div>
-            <div class="kpi-val c-success">-15%~-19%</div>
+            <div class="kpi-lbl">6 班次淨節能 (p&lt;0.0001)</div>
+            <div class="kpi-val c-success">-17.2% / 淨-14.0%</div>
           </div>
           <div class="kpi-item">
             <div class="kpi-lbl">補貨趟數</div>
             <div class="kpi-val c-primary">-70%~-88%</div>
           </div>
           <div class="kpi-item">
-            <div class="kpi-lbl">單趟合批</div>
-            <div class="kpi-val">1.65→4.75箱</div>
+            <div class="kpi-lbl">16h 雙班實證</div>
+            <div class="kpi-val c-primary">-20.0% / 5.80箱</div>
           </div>
           <div class="kpi-item">
             <div class="kpi-lbl">ALP 過離散</div>
@@ -302,6 +302,7 @@
           <button type="button" class="tab-btn" data-tab="podsku" aria-selected="false">4. Pod 放多少 SKU</button>
           <button type="button" class="tab-btn" data-tab="results" aria-selected="false">5. 動態門檻實證</button>
           <button type="button" class="tab-btn" data-tab="ratio" aria-selected="false">6. 揀／補用車比例</button>
+          <button type="button" class="tab-btn" data-tab="rigor" aria-selected="false">7. L1–L8 嚴謹驗證 (16h/6班)</button>
         </nav>
         <button type="button" id="theme-toggle" class="theme-btn">切換深色模式</button>
       </div>
@@ -881,6 +882,82 @@
             <b style="color:var(--foreground);">管理洞見與配比結論：</b><code>1:2</code> 正好對應 6 補貨站 vs. 12 揀貨站（每站約 4.17 台車），且 <code>D*</code> 在 <code>1:2</code> 四項指標皆優於 <code>1:3</code>（缺貨少 24.3%）；往 <code>1:1</code> 偏移時 <code>R</code> 搶車崩潰至 791.6 s，而 <code>D*</code> 靠少 86% 補貨趟數穩住系統並持續省電約 18%。
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: L1-L8 RIGOROUS VERIFICATION (16h, Low-ROP, 6-Shift Paired Stats) -->
+    <section data-section="rigor" class="card">
+      <div class="sec-head">
+        <div>
+          <h2>7. L1–L8 審稿人級嚴謹驗證（連續 16h 雙班、低 ROP 強基準、全 6 班次成對檢定）</h2>
+          <p class="muted">
+            2026-12-26 新增 22 場全自動補強模擬，100% 覆蓋 08/19–08/21 全部 6 個獨立早晚班（9,805 單）並補齊 16 小時雙班無重置穩態實證。
+          </p>
+        </div>
+        <span class="pill">L1–L8 全數閉環</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="subcard scroll-x">
+          <div class="fw-b c-primary" style="font-size:13px; margin-bottom:6px;">L1 連續 16 小時雙班次（08/19 06–22，無庫存重置）</div>
+          <p class="muted" style="margin-bottom:8px;">
+            第一班遞延箱直接帶入第二班償還（D* 放行 569 &rarr; 979 箱），但因單趟併箱達 <b>5.80 箱/趟（3.39&times;）</b>，節能不降反升！
+          </p>
+          <table>
+            <thead>
+              <tr><th>策略 (16h, 2,530單)</th><th class="tr-r">完單</th><th class="tr-r">原始能耗</th><th class="tr-r">100%償債淨能耗</th><th class="tr-r">均等</th><th class="tr-r">趟數 (箱/趟)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>R 無門檻</td><td class="tr-r">2,481</td><td class="tr-r">49,866 kJ</td><td class="tr-r">49,866 kJ</td><td class="tr-r">514.9 s</td><td class="tr-r">1,778 (1.71)</td></tr>
+              <tr class="tr-card fw-b"><td class="c-primary">D* (0.06, 0.015)</td><td class="tr-r c-success">2,490 (+9)</td><td class="tr-r c-success">39,904 (-20.0%)</td><td class="tr-r c-success">41,496 (-16.8%)</td><td class="tr-r c-success">443.0 s</td><td class="tr-r">277 (5.80)</td></tr>
+              <tr><td class="c-err fw-b">Bayes-NB D*</td><td class="tr-r c-success">2,490 (+9)</td><td class="tr-r">40,633 (-18.5%)</td><td class="tr-r">42,723 (-14.3%)</td><td class="tr-r">469.4 s</td><td class="tr-r">363 (4.40)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="subcard scroll-x">
+          <div class="fw-b c-blue" style="font-size:13px; margin-bottom:6px;">L2 固定低 ROP 強基準前緣（08/19 8小時）</div>
+          <p class="muted" style="margin-bottom:8px;">
+            單降固定 ROP 仍無法併箱（鎖死在 1.94–2.17 箱/趟）；同約 110–130 趟下，D* / N* 全面支配 R_015 且多補 <b>2.0&times;</b> 庫存。
+          </p>
+          <table>
+            <thead>
+              <tr><th>策略</th><th class="tr-r">原始能耗</th><th class="tr-r">均等</th><th class="tr-r">趟數</th><th class="tr-r">補入箱數 (箱/趟)</th><th class="tr-r">缺貨單位秒</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>R (ROP=0.75)</td><td class="tr-r">28,931 kJ</td><td class="tr-r">596.8 s</td><td class="tr-r">959</td><td class="tr-r">1,582 (1.65)</td><td class="tr-r">81.8k</td></tr>
+              <tr><td>R (ROP=0.50 強)</td><td class="tr-r">24,756 kJ</td><td class="tr-r">523.1 s</td><td class="tr-r">345</td><td class="tr-r">669 (1.94)</td><td class="tr-r fw-b c-success">66.9k</td></tr>
+              <tr><td>R (ROP=0.30)</td><td class="tr-r">24,118 kJ</td><td class="tr-r">512.0 s</td><td class="tr-r">194</td><td class="tr-r">408 (2.10)</td><td class="tr-r">100.5k</td></tr>
+              <tr><td>R (ROP=0.15)</td><td class="tr-r">24,006 kJ</td><td class="tr-r">495.5 s</td><td class="tr-r">130</td><td class="tr-r">282 (2.17)</td><td class="tr-r">93.8k</td></tr>
+              <tr class="tr-card fw-b"><td class="c-primary">D* / N* 動態</td><td class="tr-r c-success">23.5–23.6k</td><td class="tr-r c-success">487–499 s</td><td class="tr-r">110–127</td><td class="tr-r c-primary">523–569 (4.5–4.8)</td><td class="tr-r">86.3–87.8k</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="subcard scroll-x">
+        <div class="fw-b" style="font-size:13px; margin-bottom:8px;">L4 全部 6 班次（08/19–08/21 早晚班 100% 覆蓋）成對統計檢定總表</div>
+        <table>
+          <thead>
+            <tr>
+              <th>成對比較 (A &minus; B)</th>
+              <th>關鍵指標</th>
+              <th class="tr-r">均值差 (95% CI)</th>
+              <th class="tr-r">配對 t 檢定 p</th>
+              <th class="tr-r">精確 Wilcoxon p</th>
+              <th class="tr-r">6 班勝/負/平</th>
+              <th>客觀統計結論</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="tr-card fw-b"><td class="c-primary">D* vs. R</td><td>原始 / 100% 償債淨能耗</td><td class="tr-r c-success">-17.21% / -14.02%</td><td class="tr-r c-success">&lt;0.0001</td><td class="tr-r c-success">0.0312</td><td class="tr-r">6 / 0 / 0</td><td class="c-success">高度顯著淨節能</td></tr>
+            <tr class="tr-card fw-b"><td class="c-primary">D* vs. R</td><td>全母單均等 / 補貨趟數</td><td class="tr-r c-success">-96.0 s / -82.1%</td><td class="tr-r c-success">0.0232 / &lt;0.0001</td><td class="tr-r c-success">0.0312</td><td class="tr-r">6 / 0 / 0</td><td class="c-success">顯著加速且零完單損失 (+0.0)</td></tr>
+            <tr><td class="fw-b c-blue">F*(0.08,0) vs. R</td><td>原始 / 100% 償債淨能耗</td><td class="tr-r c-success">-17.09% / -13.96%</td><td class="tr-r c-success">&lt;0.0001</td><td class="tr-r c-success">0.0312</td><td class="tr-r">6 / 0 / 0</td><td class="c-success">高度顯著淨節能</td></tr>
+            <tr><td class="fw-b c-err">Bayes-NB vs. R</td><td>原始 / 100% 償債淨能耗</td><td class="tr-r c-success">-15.21% / -11.29%</td><td class="tr-r c-success">&lt;0.0001</td><td class="tr-r c-success">0.0312</td><td class="tr-r">6 / 0 / 0</td><td class="c-success">高度顯著淨節能；L6 事前 46–72%</td></tr>
+            <tr><td class="fw-b">D* vs. F*(0.08,0)</td><td>能耗 / 完單 / 缺貨</td><td class="tr-r">-104 kJ / +2.7單 / +55k</td><td class="tr-r">0.369 / 0.483 / 0.585</td><td class="tr-r">0.438–1.000</td><td class="tr-r">能耗4/2 · 缺貨3/3</td><td class="muted">整體未達顯著（尖峰與等趟消融佔優）</td></tr>
+            <tr><td class="fw-b">Bayes vs. D*</td><td>能耗 / 均等 / 缺貨</td><td class="tr-r">+2.44% / +42.2s / -25k</td><td class="tr-r">0.0084 / 0.0048 / 0.825</td><td class="tr-r">0.0312 / 1.000</td><td class="tr-r">缺貨 3 / 3 / 0</td><td class="muted">未調門檻多派 +51% 趟，須獨立調高 &tau;<sub>0</sub></td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
