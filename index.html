@@ -898,6 +898,15 @@
         <span class="pill">L1–L8 全數閉環</span>
       </div>
 
+      <div class="subcard" style="margin-bottom:14px; border-left:4px solid var(--primary);">
+        <div class="fw-b c-primary" style="font-size:13px; margin-bottom:5px;">實驗架構說明：什麼是「6 個班次」？為何採「1 班校準 &rarr; 多班獨立外樣本 &rarr; 16h 無重置連跑」三層設計？</div>
+        <div style="font-size:12.5px; color:var(--muted-foreground); line-height:1.6;">
+          <div><b>① 6 個班次定義：</b>ALP 連續 21 天真實資料中，前 18 天（<code>08/01–08/18</code>）純用於因果計算安全庫存 <code>SS</code>，後 3 天（<code>08/19–08/21</code>）每日拆為早班（<code>06–14</code>）與晚班（<code>14–22</code>），共 <b>6 個獨立 8 小時真實時段</b>（共 9,805 單、100% 覆蓋不挑樣）。</div>
+          <div><b>② 非盲目全跑 6 班（嚴格分離校準與外樣本）：</b>前導敏感度（車隊配比、庫存深度、<code>Can-Order c</code>、網格尋參）<b>只在 1 個校準班（<code>08/19 am</code>）</b>切換參數組鎖定設定，避免對測試集過擬合；核心主張之 <b>Track 1 五組策略</b>才各自獨立跑完<b>全部 6 班（30 場）</b>做配對統計檢定；<b>Track 2 選架</b>跑決策點充足的 <b>5 班</b>（<code>C-v2</code> 與跨層協同測爆量尖峰），<b>選站（<code>PathQueueLoad</code>）</b>跑尖峰＋未見日 <b>3 班</b>。</div>
+          <div><b>③ 獨立 8h 配對 vs. 16h 無重置連跑：</b>6 班主表各自以該日 <code>00:00</code> 前 18 天因果庫存起跑，讓各組起跑線 100% 公平；並額外以 <b>100% 期末待補債扣抵</b> 與下方 <b>L1 16 小時雙班無重置連跑</b> 封死「延後補貨債」疑慮。</div>
+        </div>
+      </div>
+
       <div class="grid-2" style="margin-bottom:14px;">
         <div class="subcard scroll-x">
           <div class="fw-b c-primary" style="font-size:13px; margin-bottom:6px;">L1 連續 16 小時雙班次（08/19 06–22，無庫存重置）</div>
