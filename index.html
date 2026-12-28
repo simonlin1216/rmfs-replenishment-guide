@@ -270,7 +270,7 @@
           <span class="pill">KAIROS Large Design 3 · 75 車 / 1,176 架 (400 kg) / 12 揀 6 補</span>
           <h1>RMFS 動態補貨全流程、核心公式與實證結果視覺化總覽</h1>
           <p class="muted">
-            本頁為零外部依賴單一檔案（可離線直接開啟互動）。所有數據皆來自已獨立對帳的原始模擬輸出（Design 3 SKU 混合度 8 場＋Home-Pod 核心 37 場＋貝氏延伸 3 場＋L1–L8 嚴謹修補 22 場＝共 70 場完整獨立覆核）。
+            本頁為零外部依賴單一檔案（可離線直接開啟互動）。所有數據皆來自已獨立對帳的原始模擬輸出（Design 3 SKU 混合度 8 場＋Home-Pod 核心 37 場＋貝氏與 L1–L8 修補 31 場＋Track 2 選架／選站與 Bayes-NB(0.20) 最終封盤 25 場＝共 100+ 場完整獨立覆核，全部 0 超時、0 死鎖）。
           </p>
         </div>
         <div class="kpi-grid">
@@ -303,6 +303,7 @@
           <button type="button" class="tab-btn" data-tab="results" aria-selected="false">5. 動態門檻實證</button>
           <button type="button" class="tab-btn" data-tab="ratio" aria-selected="false">6. 揀／補用車比例</button>
           <button type="button" class="tab-btn" data-tab="rigor" aria-selected="false">7. L1–L8 嚴謹驗證 (16h/6班)</button>
+          <button type="button" class="tab-btn" data-tab="closure" aria-selected="false">8. 最終封盤 (Bayes 0.20 / Track 2 / 選站)</button>
         </nav>
         <button type="button" id="theme-toggle" class="theme-btn">切換深色模式</button>
       </div>
@@ -956,6 +957,87 @@
             <tr><td class="fw-b c-err">Bayes-NB vs. R</td><td>原始 / 100% 償債淨能耗</td><td class="tr-r c-success">-15.21% / -11.29%</td><td class="tr-r c-success">&lt;0.0001</td><td class="tr-r c-success">0.0312</td><td class="tr-r">6 / 0 / 0</td><td class="c-success">高度顯著淨節能；L6 事前 46–72%</td></tr>
             <tr><td class="fw-b">D* vs. F*(0.08,0)</td><td>能耗 / 完單 / 缺貨</td><td class="tr-r">-104 kJ / +2.7單 / +55k</td><td class="tr-r">0.369 / 0.483 / 0.585</td><td class="tr-r">0.438–1.000</td><td class="tr-r">能耗4/2 · 缺貨3/3</td><td class="muted">整體未達顯著（尖峰與等趟消融佔優）</td></tr>
             <tr><td class="fw-b">Bayes vs. D*</td><td>能耗 / 均等 / 缺貨</td><td class="tr-r">+2.44% / +42.2s / -25k</td><td class="tr-r">0.0084 / 0.0048 / 0.825</td><td class="tr-r">0.0312 / 1.000</td><td class="tr-r">缺貨 3 / 3 / 0</td><td class="muted">未調門檻多派 +51% 趟，須獨立調高 &tau;<sub>0</sub></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 8: FINAL THESIS CLOSURE (BAYES 0.20 + TRACK 2 POD/STATION SELECTION + SYNERGY) -->
+    <section data-section="closure" class="card">
+      <div class="sec-head">
+        <div>
+          <h2>8. 論文最終封盤實證閉環：<code>Bayes-NB(0.20)</code> 全 6 班、Track 2 選架 × 選站與跨層協同（2026-12-28 正式完跑）</h2>
+          <p class="muted">
+            完整收錄 13 場最終封盤模擬：包含校準版 <code>Bayes-NB(0.20)</code> 全 6 班外樣本檢定、下層補貨選架（<code>A / B / C-v1 / C-v2</code>）全 5 班、實作 opt-in 補貨選站規則 <code>PathQueueLoad</code>、以及 <code>Bayes-NB(0.20) + Group B</code> 尖峰超加性協同實證。
+          </p>
+        </div>
+        <span class="pill" style="background:#dcfce7; color:#166534;">13 / 13 封盤完跑 · 0 死鎖</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="subcard scroll-x">
+          <div class="fw-b c-primary" style="font-size:13px; margin-bottom:6px;">8.1 <code>Bayes-NB(0.20)</code> 跨 6 班次全覆蓋檢定（三指標顯著支配未校準版）</div>
+          <p class="muted" style="margin-bottom:8px;">
+            對 <code>R</code> 6/6 全勝省電 <b>-16.11%</b> (p&lt;0.0001)、降等待 <b>-71.2 s</b> (p=0.0186)；對 <code>Bayes-NB(0.06)</code> 於能耗 (-1.07%, <b>p=0.036</b>)、趟次 (-17.3%, <b>p=0.001</b>) 與缺貨 (-11.0%, <b>p=0.038</b>) 三指標顯著支配！
+          </p>
+          <table>
+            <thead>
+              <tr><th>班次 (總訂單量)</th><th class="tr-r">完單 (%)</th><th class="tr-r">總能耗 (vs R)</th><th class="tr-r">母單均等</th><th class="tr-r">缺貨件-秒 (vs D*)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>08/19 am (1,524)</td><td class="tr-r c-success fw-b">1,524 (100%)</td><td class="tr-r">23,776 (-17.8%)</td><td class="tr-r">518.8 s</td><td class="tr-r c-success fw-b">63.1k (-28.1%)</td></tr>
+              <tr><td>08/19 pm (1,006)</td><td class="tr-r">964 (95.8%)</td><td class="tr-r">16,137 (-14.6%)</td><td class="tr-r">343.5 s</td><td class="tr-r">155.6k (+1.2%)</td></tr>
+              <tr><td>08/20 am (1,005)</td><td class="tr-r c-success fw-b">1,005 (100%)</td><td class="tr-r">22,536 (-15.0%)</td><td class="tr-r">862.2 s</td><td class="tr-r">3.30M (+6.1%)</td></tr>
+              <tr class="tr-card fw-b"><td>08/20 pm (2,878)</td><td class="tr-r">2,590 (90.0%)</td><td class="tr-r">44,305 (-15.4%)</td><td class="tr-r">1,228.3 s</td><td class="tr-r c-success">776.8k (-15.7%)</td></tr>
+              <tr><td>08/21 am (1,373)</td><td class="tr-r c-success fw-b">1,373 (100%)</td><td class="tr-r c-success fw-b">22,938 (-17.9%)</td><td class="tr-r">750.5 s</td><td class="tr-r">499.4k (+28.0%)</td></tr>
+              <tr class="tr-card fw-b"><td>08/21 pm (1,019)</td><td class="tr-r c-success">985 (96.7%)</td><td class="tr-r">12,542 (-15.9%)</td><td class="tr-r">499.0 s</td><td class="tr-r c-success">625.2k (-45.6%!)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="subcard scroll-x">
+          <div class="fw-b c-blue" style="font-size:13px; margin-bottom:6px;">8.2 Track 2 補貨選站新規則 <code>PathQueueLoad</code> 實機對照（搭配 D*+B）</div>
+          <p class="muted" style="margin-bottom:8px;">
+            以 <code>max(LoadedPathTime, EstStationQueueWait) + 0.05&middot;LoadedPathTime</code> 取代直線距離選站：尖峰全面支配 <code>LeastBusy</code>，補貨排隊與缺貨雙降 <b>-27%</b>！
+          </p>
+          <table>
+            <thead>
+              <tr><th>班次 / 選站規則</th><th class="tr-r">完單 (%)</th><th class="tr-r">補貨站均排 / P95</th><th class="tr-r">缺貨件-秒</th><th class="tr-r">總能耗 (kJ)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>尖峰 · DistanceEuclid</td><td class="tr-r fw-b">2,618 (91.0%)</td><td class="tr-r">61.4 / 298.2 s</td><td class="tr-r">994.9k</td><td class="tr-r fw-b">43,238</td></tr>
+              <tr><td>尖峰 · LeastBusy</td><td class="tr-r">2,593 (90.1%)</td><td class="tr-r">49.6 / 255.5 s</td><td class="tr-r">887.8k (-10.8%)</td><td class="tr-r">43,805</td></tr>
+              <tr class="tr-card fw-b"><td class="c-primary">尖峰 · PathQueueLoad ★</td><td class="tr-r">2,594 (90.1%)</td><td class="tr-r c-success">44.5 / 248.2 s</td><td class="tr-r c-success">723.5k (-27.3%!)</td><td class="tr-r">43,419 (+0.4%)</td></tr>
+              <tr><td>08/21 am · PathQueueLoad</td><td class="tr-r c-success">1,373 (100%)</td><td class="tr-r">15.0 / 80.7 s</td><td class="tr-r">457.0k</td><td class="tr-r">22,969</td></tr>
+              <tr class="tr-card fw-b"><td class="c-primary">08/21 pm · PathQueueLoad</td><td class="tr-r">979 (96.1%)</td><td class="tr-r">32.2 / 209.1 s</td><td class="tr-r c-success">596.8k (全場最低!)</td><td class="tr-r">12,365</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="subcard scroll-x">
+        <div class="fw-b" style="font-size:13px; margin-bottom:8px;">8.3 Track 2 補貨選架全 5 班（<code>A / B / C-v1 / C-v2</code>）＋ 尖峰跨層協同（<code>Bayes-NB(0.20) + Group B</code> 刷出全場最高 91.6% 完單！）</div>
+        <table>
+          <thead>
+            <tr>
+              <th>班次 (角色 / 總單)</th>
+              <th>上層 × 選架策略</th>
+              <th class="tr-r">完單 / 總單 (%)</th>
+              <th class="tr-r">母單均等 (s)</th>
+              <th class="tr-r">總能耗 (kJ)</th>
+              <th class="tr-r">補貨站 P95 排隊</th>
+              <th class="tr-r">缺貨件-秒 (u&middot;s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>08/19 am (校準, 1,524)</td><td>D* × A / B / C-v1</td><td class="tr-r">100% / 100% / 99.9%</td><td class="tr-r">499.0 / 499.0 / 498.2</td><td class="tr-r">23,505 / 23,505 / 23,479</td><td class="tr-r">127.4 s (C-v1)</td><td class="tr-r">87.8k / 87.8k / 88.1k</td></tr>
+            <tr><td>08/20 am (驗證, 1,005)</td><td>D* × A / <b>B</b> / C-v1</td><td class="tr-r">100% / 100% / 100%</td><td class="tr-r">844.6 / <b class="c-success">813.3 (-31s)</b> / 845.8</td><td class="tr-r">22,235 / 22,458 / 22,556</td><td class="tr-r">—</td><td class="tr-r">3.11M / <b class="c-success">3.08M</b> / 3.15M</td></tr>
+            <tr><td>08/20 pm (尖峰, 2,878)</td><td>D* × Group A (Default)</td><td class="tr-r">2,599 (90.3%)</td><td class="tr-r">1,165.95</td><td class="tr-r fw-b">42,481.8</td><td class="tr-r">285.0 s</td><td class="tr-r">921.9k</td></tr>
+            <tr class="tr-card"><td>08/20 pm (尖峰, 2,878)</td><td class="fw-b c-primary">D* × Group B (TrafficRate)</td><td class="tr-r fw-b c-primary">2,618 (91.0%, +19)</td><td class="tr-r">1,161.55 (-4.4s)</td><td class="tr-r">43,238.2</td><td class="tr-r">298.2 s</td><td class="tr-r">994.9k</td></tr>
+            <tr><td>08/20 pm (尖峰, 2,878)</td><td>D* × Group C-v1 / C-v2 (Residual RL)</td><td class="tr-r">2,598 / <b>2,608 (+9)</b></td><td class="tr-r"><b>1,156.2</b> / 1,173.4</td><td class="tr-r">43,179 / <b>42,981</b></td><td class="tr-r">319.8 / <b>285.5 s</b></td><td class="tr-r">929.2k / 1,027k</td></tr>
+            <tr class="tr-card fw-b" style="background:rgba(16,185,129,0.08);"><td>08/20 pm (尖峰, 2,878)</td><td class="c-success">Bayes-NB(0.20) × Group B ★ 跨層協同</td><td class="tr-r c-success">2,635 (91.6% 全場最高!)</td><td class="tr-r">1,254.5 (-129s vs R)</td><td class="tr-r">44,702 (-14.6% vs R)</td><td class="tr-r c-success">221.1 s (全場最低!)</td><td class="tr-r c-success">798.6k (-19.7% vs D*+B)</td></tr>
+            <tr><td>08/21 am (未見, 1,373)</td><td>D* × A / B / C-v1</td><td class="tr-r">100% / 100% / 100%</td><td class="tr-r">711.1 / 721.3 / <b>707.8</b></td><td class="tr-r">22,965 / <b>22,816</b> / 22,971</td><td class="tr-r">—</td><td class="tr-r">390.4k / <b>374.6k</b> / 386.2k</td></tr>
+            <tr><td>08/21 pm (未見, 1,019)</td><td>D* × A / <b>B</b> / C-v1</td><td class="tr-r">96.3% / <b class="c-success">97.2% (+9)</b> / 97.0%</td><td class="tr-r">488.9 / 480.2 / <b>476.4</b></td><td class="tr-r">12,345 / <b>12,330</b> / 12,427</td><td class="tr-r">—</td><td class="tr-r">1,150k / <b class="c-success">663.5k (-42.3%)</b> / 663.7k</td></tr>
           </tbody>
         </table>
       </div>
